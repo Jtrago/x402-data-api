@@ -1,0 +1,18 @@
+[project]
+name = "x402-data-api-preview"
+version = "0.1.0"
+description = "Preview edition of a pay-per-request data API for AI agents using the x402 HTTP payment standard."
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
