@@ -22,6 +22,12 @@ PREVIEW_AMOUNT = "10000"
 # The only token the stub verifier accepts.
 MOCK_PAYMENT_TOKEN = "preview-mock-payment"
 
+# Fictional network label so nothing here looks like a real settlement.
+PREVIEW_NETWORK = "preview-mock-network"
+
+# Reject oversized payment headers before decoding.
+MAX_HEADER_BYTES = 4096
+
 
 def payment_requirements(resource: str, description: str) -> dict[str, Any]:
     """Build the body of a 402 Payment Required response."""
@@ -30,7 +36,7 @@ def payment_requirements(resource: str, description: str) -> dict[str, Any]:
         "accepts": [
             {
                 "scheme": "exact",
-                "network": "base",
+                "network": PREVIEW_NETWORK,
                 "maxAmountRequired": PREVIEW_AMOUNT,
                 "resource": resource,
                 "description": description,
@@ -38,7 +44,7 @@ def payment_requirements(resource: str, description: str) -> dict[str, Any]:
                 "payTo": PREVIEW_RECIPIENT,
                 "maxTimeoutSeconds": 60,
                 "asset": "USDC",
-                "extra": {"name": "USDC", "version": "2"},
+                "extra": {"name": "USDC", "version": "2", "mock": True},
             }
         ],
     }
@@ -49,10 +55,12 @@ def encode_header(payload: dict[str, Any]) -> str:
 
 
 def _decode_header(header: str) -> dict[str, Any] | None:
+    if len(header) > MAX_HEADER_BYTES:
+        return None
     try:
         raw = base64.b64decode(header, validate=True)
         data = json.loads(raw)
-    except (binascii.Error, ValueError, UnicodeDecodeError):
+    except (binascii.Error, ValueError, UnicodeDecodeError, RecursionError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -64,7 +72,7 @@ def verify_stub(header: str, resource: str) -> tuple[bool, str]:
         return False, "X-PAYMENT header is not valid base64 JSON"
     if payload.get("x402Version") != X402_VERSION:
         return False, "Unsupported x402 version"
-    if payload.get("scheme") != "exact" or payload.get("network") != "base":
+    if payload.get("scheme") != "exact" or payload.get("network") != PREVIEW_NETWORK:
         return False, "Unsupported payment scheme or network"
     inner = payload.get("payload")
     if not isinstance(inner, dict) or inner.get("mockToken") != MOCK_PAYMENT_TOKEN:
@@ -79,7 +87,8 @@ def settlement_header(resource: str) -> str:
     return encode_header(
         {
             "success": True,
-            "network": "base",
+            "mock": True,
+            "network": PREVIEW_NETWORK,
             "resource": resource,
             "transaction": "preview-no-settlement",
         }

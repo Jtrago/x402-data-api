@@ -15,7 +15,7 @@ def mock_payment_header(resource: str = "/v1/feeds/weather") -> str:
         {
             "x402Version": X402_VERSION,
             "scheme": "exact",
-            "network": "base",
+            "network": "preview-mock-network",
             "payload": {"mockToken": MOCK_PAYMENT_TOKEN, "resource": resource},
         }
     )

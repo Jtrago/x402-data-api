@@ -40,6 +40,7 @@ Requires Python 3.11 or later.
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements-dev.txt
+pip install -e .
 
 # Run the tests (offline)
 pytest
@@ -70,7 +71,7 @@ Example `402` body (values are placeholders for the preview):
   "accepts": [
     {
       "scheme": "exact",
-      "network": "base",
+      "network": "preview-mock-network",
       "maxAmountRequired": "10000",
       "resource": "/v1/feeds/weather",
       "description": "Sample weather feed (fictional data)",
