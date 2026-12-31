@@ -11,7 +11,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=69, <85"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

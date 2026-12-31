@@ -1,5 +1,7 @@
 # x402 Data API (Preview Edition)
 
+![Terminal capture of the preview payment flow: curl without a payment header gets 402 Payment Required with the mock payment requirements, and retrying with the mock X-PAYMENT header gets 200 OK with fictional sample weather data](docs/images/payment-flow-terminal.png)
+
 > **Preview edition — stub payment verification, fictional sample data; production features not included.**
 
 A small FastAPI service that shows the pay-per-request pattern of the open [x402](https://www.x402.org/) HTTP payment standard. An AI agent (or any HTTP client) asks for a data endpoint, receives `402 Payment Required` with the payment requirements, and retries with a payment header. Once the payment is accepted, the endpoint returns the data.
